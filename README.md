@@ -1,2 +1,9 @@
-# elbrus-8c-sdk
-Elbrus-8C C/C++ cross SDK: LCC toolchain, prebuilt libraries and a reproducible build kit.
+# Elbrus‑8C SDK
+
+Набор для кросс-компиляции C/C++ под Эльбрус‑8С на Linux x86‑64. В [GitHub Releases](../../releases) находится готовый архив: LCC 1.31.05, целевой sysroot, установленное окружение и уже собранные библиотеки Drogon/Trantor, JsonCpp, Boost, libHaru, OpenSSL и zlib.
+
+- [Развёртывание готового архива и сборка своего проекта](portable/README.md)
+- [Воспроизводимая сборка библиотек из исходников](BUILD.md)
+- [Результаты проверки и границы теста](VERIFICATION.md)
+
+`smoke/` содержит пример C++17, который линкуется со всем набором. Проверено: развёртывание в чистом каталоге Debian 13 x86‑64 и линковка ELF64 e2k. Запуск на физическом Эльбрусе не проверялся. Исходный дистрибутив LCC взят у [МЦСТ](https://dev.mcst.ru/download/), а бинарные компоненты и лицензии хранятся в архиве релиза, не в Git.

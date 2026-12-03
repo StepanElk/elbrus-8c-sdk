@@ -1,0 +1,10 @@
+/work/
+/downloads/
+/toolchains/
+*.tgz
+*.tar.gz
+*.part
+/portable/compiler/
+/portable/host/
+/portable/sdk/
+/portable/vendor/

@@ -1,0 +1,7 @@
+zlib b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1 https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.3.2
+openssl d71a811bfbd9153d7b30cbe476263302ee4b04a9a47ffea6e6a782326805c93f https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.5.7
+jsoncpp f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2 https://codeload.github.com/open-source-parsers/jsoncpp/tar.gz/refs/tags/1.9.6
+libharu 0ed3eacf3ceee18e40b6adffbc433f1afbe3c93500291cd95f1477bffe6f24fc https://codeload.github.com/libharu/libharu/tar.gz/refs/tags/v2.4.5
+boost 85a33fa22621b4f314f8e85e1a5e2a9363d22e4f4992925d4bb3bc631b5a0c7a https://archives.boost.io/release/1.89.0/source/boost_1_89_0.tar.bz2
+drogon-next 3831bfae74eb6b47965a424e5c9d593d5efa31e9f7e6a5e02d4754039facff5e https://codeload.github.com/drogonframework/drogon/tar.gz/refs/tags/v1.9.14
+trantor 60487a296530a330d753fe3c5e492a885d043a5b8d7ffa4d9bdc96b2813a394b https://codeload.github.com/an-tao/trantor/tar.gz/78e480f5e138acdc05f76c55a2716718cd846364
