@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+version=lcc-1.29.16.e2k-v4.8c.linux-6.1
+lcc="/opt/mcst/$version"
+[[ "$lcc" -ef "$root/compiler/opt/mcst/$version" ]] || { echo 'Run install.sh to prepare this SDK location.' >&2; exit 1; }
+bin="$lcc/bin.toolchain"
+export E2K_PREFIX="$root/sdk" E2K_SYSROOT="$lcc/fs"
+export E2K_CC="$bin/e2k-linux-gcc" E2K_CXX="$bin/e2k-linux-g++"
+export E2K_AR="$bin/e2k-linux-ar" E2K_RANLIB="$bin/e2k-linux-ranlib"
+export CC="$E2K_CC" CXX="$E2K_CXX" AR="$E2K_AR" RANLIB="$E2K_RANLIB"
+export LD_LIBRARY_PATH="$root/host/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PKG_CONFIG_LIBDIR="$E2K_PREFIX/lib/pkgconfig"
+unset PKG_CONFIG_PATH
+export CMAKE_TOOLCHAIN_FILE="$root/cmake/e2k-lcc.cmake"
+export CMAKE_PREFIX_PATH="$E2K_PREFIX${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+[[ $# -gt 0 ]] || { echo 'Usage: elbrus-build project [source [build-dir]] | c++ ARGS | cc ARGS | COMMAND ARGS' >&2; exit 2; }
+cmd=$1; shift
+case "$cmd" in
+    project)
+        src=$(realpath -e -- "${1:-.}")
+        build=${2:-"$src/build-elbrus-glibc235"}
+        command -v cmake >/dev/null || { echo 'CMake is required for project builds.' >&2; exit 1; }
+        cmake -S "$src" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" -DCMAKE_PREFIX_PATH="$E2K_PREFIX"
+        exec cmake --build "$build" --parallel "${JOBS:-4}"
+        ;;
+    cc|gcc) exec "$E2K_CC" -I"$E2K_PREFIX/include" -L"$E2K_PREFIX/lib" -Wl,-rpath-link,"$E2K_PREFIX/lib" "$@" ;;
+    c++|g++) exec "$E2K_CXX" -I"$E2K_PREFIX/include" -L"$E2K_PREFIX/lib" -Wl,-rpath-link,"$E2K_PREFIX/lib" "$@" ;;
+    *) exec "$cmd" "$@" ;;
+esac
