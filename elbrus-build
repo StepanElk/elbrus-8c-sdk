@@ -14,14 +14,25 @@ export PKG_CONFIG_LIBDIR="$E2K_PREFIX/lib/pkgconfig"
 unset PKG_CONFIG_PATH
 export CMAKE_TOOLCHAIN_FILE="$root/cmake/e2k-lcc.cmake"
 export CMAKE_PREFIX_PATH="$E2K_PREFIX${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
-[[ $# -gt 0 ]] || { echo 'Usage: elbrus-build project [source [build-dir]] | c++ ARGS | cc ARGS | COMMAND ARGS' >&2; exit 2; }
+[[ $# -gt 0 ]] || { echo 'Usage: elbrus-build project [source [build-dir]] | release [source [build-dir]] | c++ ARGS | cc ARGS | COMMAND ARGS' >&2; exit 2; }
 cmd=$1; shift
 case "$cmd" in
-    project)
+    project|release)
+        (( $# <= 2 )) || { echo "Usage: elbrus-build $cmd [source [build-dir]]" >&2; exit 2; }
         src=$(realpath -e -- "${1:-.}")
-        build=${2:-"$src/build-elbrus-glibc235-compat"}
+        default_build="$src/build-elbrus-glibc235-compat"
+        config_args=()
+        if [[ "$cmd" == release ]]; then
+            default_build="$src/build-elbrus-glibc235-release"
+            config_args=(-DCMAKE_BUILD_TYPE=Release -DRELEASE_BUILD=ON)
+            export E2K_LDFLAGS="${E2K_LDFLAGS:+$E2K_LDFLAGS }-static-libstdc++ -static-libgcc"
+        fi
+        build=${2:-"$default_build"}
         command -v cmake >/dev/null || { echo 'CMake is required for project builds.' >&2; exit 1; }
-        cmake -S "$src" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" -DCMAKE_PREFIX_PATH="$E2K_PREFIX"
+        cmake -S "$src" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" -DCMAKE_PREFIX_PATH="$E2K_PREFIX" "${config_args[@]}"
+        if [[ "$cmd" == release ]]; then
+            exec cmake --build "$build" --config Release --parallel "${JOBS:-4}"
+        fi
         exec cmake --build "$build" --parallel "${JOBS:-4}"
         ;;
     cc|gcc) exec "$E2K_CC" -I"$E2K_PREFIX/include" -L"$E2K_PREFIX/lib" -Wl,-rpath-link,"$E2K_PREFIX/lib" "$@" ;;

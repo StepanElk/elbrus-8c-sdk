@@ -36,3 +36,11 @@ target_link_libraries(my_app PRIVATE libzip::zip)
 Тест libzip компилируется под e2k и линкуется с zlib 1.2.11 и OpenSSL 1.1.1o из SDK. Запуск на физическом Эльбрусе не проверен.
 
 Сборка старых CMake-проектов: см. SDK-COMPAT.md.
+
+## Release одной командой
+
+```bash
+CMAKE_GENERATOR=Ninja JOBS=8 ./bin/elbrus-build release /путь/к/проекту
+```
+
+Команда передаёт CMake `CMAKE_BUILD_TYPE=Release` и `RELEASE_BUILD=ON`, статически линкует C++ runtime приложения (`-static-libstdc++ -static-libgcc`) и по умолчанию использует каталог `build-elbrus-glibc235-release`. Отдельные динамические библиотеки всё ещё могут зависеть от системной libstdc++. Обычная команда `project` не изменена. Если Ninja не установлен, уберите `CMAKE_GENERATOR=Ninja` и используйте новый каталог сборки при смене генератора.
