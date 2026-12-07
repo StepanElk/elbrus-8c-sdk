@@ -19,7 +19,7 @@ cmd=$1; shift
 case "$cmd" in
     project)
         src=$(realpath -e -- "${1:-.}")
-        build=${2:-"$src/build-elbrus-glibc235"}
+        build=${2:-"$src/build-elbrus-glibc235-compat"}
         command -v cmake >/dev/null || { echo 'CMake is required for project builds.' >&2; exit 1; }
         cmake -S "$src" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" -DCMAKE_PREFIX_PATH="$E2K_PREFIX"
         exec cmake --build "$build" --parallel "${JOBS:-4}"
