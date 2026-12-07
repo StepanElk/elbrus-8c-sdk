@@ -1,12 +1,9 @@
-# Elbrus‑8C SDK
+# Elbrus-8C SDK
 
-Набор для кросс-компиляции C и C++ под Эльбрус‑8С на Linux x86‑64. Готовый архив в [Releases](../../releases) включает LCC 1.31.05, целевой sysroot, установщик и уже собранные Drogon/Trantor, JsonCpp, Boost, libHaru, OpenSSL и zlib.
+Готовый офлайн SDK для C/C++: хост Linux x86-64, цель Эльбрус-8С (e2k-v4), LCC 1.29.16, glibc цели 2.35.
 
-## Что скачать
+Скачайте полный архив из [Assets релиза](../../releases/latest), не Source code. Распакуйте и запустите `bash ./install.sh`. Установка без bwrap; см. [инструкцию](INSTALL.md).
 
-- **Готовый SDK:** `elbrus-8c-sdk-linux-x86_64.tar.gz` из релиза. Распакуйте его и следуйте `README.md` из архива.
-- **Исходники сборочного набора:** [elbrus-8c-sdk-source.zip](elbrus-8c-sdk-source.zip). В архиве сохранены полная структура каталогов и права на запуск скриптов, включая CMake toolchain, пример `smoke/` и оболочку `portable/bin/elbrus-run`.
+В комплекте Boost 1.74.0 (включая Log и Log Setup), JsonCpp 1.9.5, OpenSSL 1.1.1o, zlib 1.2.11, **libzip 1.11.4**, libpq 14.3, libuuid, Drogon 1.9.14 / Trantor и libHaru 2.4.5.
 
-Воспроизводимая сборка описана в [BUILD.md](BUILD.md), результат проверки в [VERIFICATION.md](VERIFICATION.md). Из чистой распаковки на Debian 13 x86‑64 тест C++17 собрался в ELF64 для Эльбрус‑8С. Запуск на физическом Эльбрусе не проверялся.
-
-Компилятор: [пакет МЦСТ cross‑1.31.05.e2k‑8c](https://dev.mcst.ru/download/). Бинарные зависимости и лицензии находятся в релизном архиве, не в истории Git.
+[BUILD.md](BUILD.md) и [VERIFICATION.md](VERIFICATION.md) относятся к предыдущей версии на LCC 1.31.05. Для текущего релиза ориентируйтесь на INSTALL.md и описание релиза.
