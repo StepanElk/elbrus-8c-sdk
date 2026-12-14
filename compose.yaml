@@ -1,0 +1,16 @@
+services:
+  sdk:
+    platform: linux/amd64
+    image: elbrus-8c-sdk:v1.1.4-glibc235
+    build:
+      context: .
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /work
+    environment:
+      JOBS: "${JOBS:-4}"
+      CMAKE_GENERATOR: "${CMAKE_GENERATOR:-Ninja}"
+    volumes:
+      - type: bind
+        source: "${PROJECT_DIR:-.}"
+        target: /work
+    command: ["release", "/work"]

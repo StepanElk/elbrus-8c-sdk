@@ -7,3 +7,5 @@
 В комплекте Boost 1.74.0 (включая Log и Log Setup), JsonCpp 1.9.5, OpenSSL 1.1.1o, zlib 1.2.11, **libzip 1.11.4**, libpq 14.3, libuuid, Drogon 1.9.14 / Trantor и libHaru 2.4.5.
 
 [BUILD.md](BUILD.md) и [VERIFICATION.md](VERIFICATION.md) относятся к предыдущей версии на LCC 1.31.05. Для текущего релиза ориентируйтесь на INSTALL.md и описание релиза.
+
+Для сборки в контейнере см. [Docker и Compose](DOCKER.md).
