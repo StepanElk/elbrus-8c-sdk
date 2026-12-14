@@ -1,0 +1,54 @@
+name: Docker SDK
+on:
+  push:
+    branches: [main]
+    paths: [Dockerfile, compose.yaml, .dockerignore, .github/workflows/docker-sdk.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build and verify SDK image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose build sdk
+          docker compose run --rm sdk c++ --version
+          probe="$RUNNER_TEMP/elbrus-probe"
+          mkdir -p "$probe"
+          cat > "$probe/CMakeLists.txt" <<'EOF'
+          cmake_minimum_required(VERSION 3.16)
+          project(elbrus_probe LANGUAGES CXX)
+          if(NOT RELEASE_BUILD OR NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+            message(FATAL_ERROR "Release flags not set")
+          endif()
+          add_executable(probe main.cpp)
+          target_link_libraries(probe PRIVATE hpdf zip jsoncpp_lib)
+          EOF
+          printf '%s\n' '#include <iostream>' 'int main() { std::cout << "Elbrus"; }' > "$probe/main.cpp"
+          PROJECT_DIR="$probe" LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)" docker compose run --rm sdk
+          binary="$probe/build-elbrus-glibc235-release/probe"
+          LC_ALL=C readelf -h "$binary" | grep -Ei 'Machine:.*(Elbrus|0xaf)'
+          test "$(stat -c %u "$binary")" = "$(id -u)"
+          if LC_ALL=C readelf -d "$binary" | grep -F 'Shared library: [libstdc++.so.6]'; then
+            exit 1
+          fi
+      - name: Save offline Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker save elbrus-8c-sdk:v1.1.4-glibc235 | gzip -1 > elbrus-8c-sdk-docker-v1.1.4-glibc235.tar.gz
+          sha256sum elbrus-8c-sdk-docker-v1.1.4-glibc235.tar.gz > elbrus-8c-sdk-docker-v1.1.4-glibc235.tar.gz.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: elbrus-8c-sdk-docker-v1.1.4-glibc235
+          path: |
+            elbrus-8c-sdk-docker-v1.1.4-glibc235.tar.gz
+            elbrus-8c-sdk-docker-v1.1.4-glibc235.tar.gz.sha256
+          compression-level: 0
+          if-no-files-found: error
